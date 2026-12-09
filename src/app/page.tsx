@@ -60,6 +60,9 @@ export default function HomePage() {
     }
   }
 
+  // Determine display country for connected state (uses selected country when connected)
+  const displayCountry = isConnected ? selectedCountry : getCountryById(selectedCountryId)
+
   return (
     <div className="min-h-screen bg-orbit-navy">
       {/* Animated background */}
@@ -120,47 +123,63 @@ export default function HomePage() {
                   </h2>
                 </div>
                 <div className="divide-y divide-orbit-cyan/5">
-                  {countries.map((country) => (
-                    <button
-                      key={country.id}
-                      onClick={() => handleCountrySelect(country.id)}
-                      className={`w-full px-5 py-4 flex items-center gap-3 transition-all duration-200 ${
-                        selectedCountryId === country.id
-                          ? 'bg-orbit-cyan/10'
-                          : 'hover:bg-orbit-cyan/5'
-                      }`}
-                      aria-pressed={selectedCountryId === country.id}
-                    >
-                      <span className="text-2xl" aria-hidden="true">{country.flag}</span>
-                      <div className="flex-1 min-w-0 text-left">
-                        <p className={`font-semibold truncate ${
-                          selectedCountryId === country.id ? 'text-orbit-cyan' : 'text-white'
-                        }`}>
-                          {country.name}
-                        </p>
-                        <p className="text-xs text-navy-400 truncate">{country.city}</p>
-                      </div>
-                      <div className="flex flex-col items-end gap-1">
-                        <span className="flex items-center gap-1 text-xs font-mono text-navy-300">
-                          <svg className="w-3.5 h-3.5 text-orbit-cyan/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                          </svg>
-                          {country.ping} ms
-                        </span>
-                        <div className="w-24 h-1.5 bg-navy-800 rounded-full overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-orbit-cyan to-orbit-cyan/60 transition-all duration-500"
-                            style={{ width: `${country.load}%` }}
-                          />
+                  {countries.map((country) => {
+                    const isSelected = selectedCountryId === country.id
+                    const isConnectedCountry = isConnected && isSelected
+                    return (
+                      <button
+                        key={country.id}
+                        onClick={() => handleCountrySelect(country.id)}
+                        className={`w-full px-5 py-4 flex items-center gap-3 transition-all duration-200 relative ${
+                          isConnectedCountry
+                            ? 'bg-orbit-cyan/10 border-r-4 border-orbit-cyan'
+                            : isSelected
+                            ? 'bg-orbit-cyan/10'
+                            : 'hover:bg-orbit-cyan/5'
+                        }`}
+                        aria-pressed={isSelected}
+                      >
+                        <span className="text-2xl" aria-hidden="true">{country.flag}</span>
+                        <div className="flex-1 min-w-0 text-left">
+                          <p className={`font-semibold truncate ${
+                            isConnectedCountry ? 'text-orbit-cyan' : isSelected ? 'text-orbit-cyan' : 'text-white'
+                          }`}>
+                            {country.name}
+                          </p>
+                          <p className="text-xs text-navy-400 truncate">{country.city}</p>
                         </div>
-                      </div>
-                      {selectedCountryId === country.id && (
-                        <svg className="w-5 h-5 text-orbit-cyan flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                        </svg>
-                      )}
-                    </button>
-                  ))}
+                        <div className="flex flex-col items-end gap-1">
+                          <span className="flex items-center gap-1 text-xs font-mono text-navy-300">
+                            <svg className="w-3.5 h-3.5 text-orbit-cyan/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            {country.ping} ms
+                          </span>
+                          <div className="w-24 h-1.5 bg-navy-800 rounded-full overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-orbit-cyan to-orbit-cyan/60 transition-all duration-500"
+                              style={{ width: `${country.load}%` }}
+                            />
+                          </div>
+                        </div>
+                        {/* Connected badge */}
+                        {isConnectedCountry && (
+                          <span className="absolute right-5 flex items-center gap-1 px-2 py-1 bg-green-500/20 border border-green-500/30 text-green-400 text-xs font-medium rounded-full">
+                            <span className="relative flex h-1.5 w-1.5 rounded-full bg-green-400">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" aria-hidden="true" />
+                            </span>
+                            Connected
+                          </span>
+                        )}
+                        {/* Selected checkmark (only when not connected) */}
+                        {isSelected && !isConnected && (
+                          <svg className="w-5 h-5 text-orbit-cyan flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                          </svg>
+                        )}
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
             </aside>
@@ -279,34 +298,54 @@ export default function HomePage() {
                     </defs>
                   </div>
                 </div>
-
-                {/* Selected country badge below globe */}
-                {!isConnected && selectedCountry && (
-                  <div className="mt-4 sm:mt-6 px-4 py-3 bg-orbit-navy/80 border border-orbit-cyan/20 rounded-xl card-glow flex items-center gap-3 w-full max-w-sm sm:max-w-md">
-                    <span className="text-2xl" aria-hidden="true">{selectedCountry.flag}</span>
-                    <div className="flex-1 text-left">
-                      <p className="font-semibold text-white">{selectedCountry.name}</p>
-                      <p className="text-xs text-navy-400">{selectedCountry.city}</p>
-                    </div>
-                    <div className="flex items-center gap-3 text-xs text-navy-400">
-                      <span className="flex items-center gap-1">
-                        <svg className="w-3.5 h-3.5 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                        {selectedCountry.ping} ms
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <svg className="w-3.5 h-3.5 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                        </svg>
-                        {selectedCountry.load}%
-                      </span>
-                    </div>
-                  </div>
-                )}
               </div>
 
-              {/* Connect Button */}
+              {/* Status Section - Always visible below globe */}
+              <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg mx-auto mb-6 text-center">
+                <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-5 sm:p-6 card-glow">
+                  {/* Connection Status */}
+                  <div className="mb-4">
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                      {isConnected ? (
+                        <>
+                          <span className="relative flex h-3 w-3 rounded-full bg-green-400">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" aria-hidden="true" />
+                          </span>
+                          <span className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                            CONNECTED TO {displayCountry?.name?.toUpperCase() || 'SINGAPORE'}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="relative flex h-3 w-3 rounded-full bg-navy-500" />
+                          <span className="text-2xl sm:text-3xl font-bold text-navy-400 tracking-tight">
+                            DISCONNECTED
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    {isConnected && displayCountry && (
+                      <span className="text-2xl ml-1" aria-hidden="true">{displayCountry.flag}</span>
+                    )}
+                  </div>
+
+                  {/* Subtext */}
+                  <p className="text-sm text-navy-400 mb-4">
+                    {isConnected
+                      ? 'Your traffic is encrypted and secure'
+                      : 'Select a country and press CONNECT'}
+                  </p>
+
+                  {/* Connection Details - IP, Location, Ping */}
+                  <div className="pt-4 border-t border-orbit-cyan/10">
+                    <p className="text-sm text-navy-300 font-mono">
+                      IP: {currentIp} {'•'} Location: {currentLocation} {'•'} Ping: {displayCountry?.ping || 42} ms
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Connect / Disconnect Button */}
               <div className="w-full max-w-sm sm:max-w-md">
                 <button
                   onClick={handleConnect}
@@ -320,20 +359,6 @@ export default function HomePage() {
                 >
                   {isConnected ? 'DISCONNECT' : 'CONNECT'}
                 </button>
-
-                {/* Status Text */}
-                <p className="mt-4 text-center text-sm sm:text-base font-medium">
-                  {isConnected
-                    ? `Connected to ${selectedCountry?.name || 'Singapore'}`
-                    : 'Disconnected'
-                  }
-                </p>
-
-                {isConnected && selectedCountry && (
-                  <p className="mt-1 text-center text-xs text-navy-400">
-                    Your traffic is encrypted • {selectedCountry.ping} ms ping
-                  </p>
-                )}
               </div>
             </section>
           </div>
