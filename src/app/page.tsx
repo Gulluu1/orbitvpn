@@ -63,6 +63,32 @@ export default function HomePage() {
   // Determine display country for connected state (uses selected country when connected)
   const displayCountry = isConnected ? selectedCountry : getCountryById(selectedCountryId)
 
+  // Country marker positions on globe (approximate lat/long mapped to SVG coordinates)
+  // Globe center: 150, 150, radius: ~115
+  const getMarkerX = (countryId: string): number => {
+    const positions: Record<string, number> = {
+      sg: 210,  // Singapore - Southeast Asia
+      in: 178,  // India - South Asia
+      de: 140,  // Germany - Central Europe
+      us: 65,   // USA - North America
+      uk: 125,  // UK - Western Europe
+      jp: 200,  // Japan - East Asia
+    }
+    return positions[countryId] ?? 150
+  }
+
+  const getMarkerY = (countryId: string): number => {
+    const positions: Record<string, number> = {
+      sg: 165,  // Singapore - near equator
+      in: 135,  // India - northern hemisphere
+      de: 85,   // Germany - northern hemisphere
+      us: 105,  // USA - northern hemisphere
+      uk: 78,   // UK - far north
+      jp: 95,   // Japan - northern hemisphere
+    }
+    return positions[countryId] ?? 150
+  }
+
   return (
     <div className="min-h-screen bg-orbit-navy">
       {/* Animated background */}
@@ -187,18 +213,25 @@ export default function HomePage() {
             {/* Center - Globe & Connect Button */}
             <section className="lg:col-span-8 order-1 lg:order-2 flex flex-col items-center">
               {/* Globe with Orbit Ring */}
-              <div className="relative w-full max-w-sm sm:max-w-md lg:max-w-lg mx-auto mb-6 sm:mb-8 flex flex-col items-center">
+              <div className="relative w-full max-w-md sm:max-w-lg lg:max-w-xl mx-auto mb-6 sm:mb-8 flex flex-col items-center">
                 <div className="relative" style={{ transform: `rotate(${globeRotation}deg)` }}>
-                  {/* Outer glow rings */}
-                  <div className="absolute -inset-4 -z-10 rounded-full bg-gradient-to-r from-orbit-cyan/30 via-transparent to-orbit-cyan/30 opacity-50 animate-pulse" style={{ animationDuration: '3s' }} />
-                  <div className="absolute -inset-8 -z-10 rounded-full bg-gradient-to-r from-orbit-cyan/20 via-transparent to-orbit-cyan/20 opacity-30 animate-pulse" style={{ animationDuration: '4s', animationDelay: '1s' }} />
+                  {/* Globe outer glow */}
+                  <div className="absolute -inset-6 -z-10 rounded-full bg-gradient-to-r from-orbit-cyan/40 via-orbit-cyan/20 to-orbit-cyan/40 opacity-60 blur-xl animate-pulse" style={{ animationDuration: '4s' }} />
+                  <div className="absolute -inset-10 -z-10 rounded-full bg-gradient-to-r from-orbit-cyan/20 via-transparent to-orbit-cyan/20 opacity-40 animate-pulse" style={{ animationDuration: '6s', animationDelay: '1s' }} />
 
                   {/* Orbit ring */}
                   <div className="relative">
                     <svg className="w-full h-auto block" viewBox="0 0 300 300" aria-hidden="true">
                       <defs>
                         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-                          <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+                          <feGaussianBlur stdDeviation="3" result="coloredBlur" />
+                          <feMerge>
+                            <feMergeNode in="coloredBlur" />
+                            <feMergeNode in="SourceGraphic" />
+                          </feMerge>
+                        </filter>
+                        <filter id="glowStrong" x="-50%" y="-50%" width="200%" height="200%">
+                          <feGaussianBlur stdDeviation="6" result="coloredBlur" />
                           <feMerge>
                             <feMergeNode in="coloredBlur" />
                             <feMergeNode in="SourceGraphic" />
@@ -206,96 +239,226 @@ export default function HomePage() {
                         </filter>
                       </defs>
 
-                      {/* Orbit path - back half */}
+                      {/* Globe base - brighter */}
+                      <circle
+                        cx="150"
+                        cy="150"
+                        r="115"
+                        fill="#1E4A6B"
+                        filter="url(#glow)"
+                      />
+
+                      {/* Globe shading - lighter highlight */}
+                      <circle
+                        cx="105"
+                        cy="105"
+                        r="70"
+                        fill="#2E6B8E"
+                        fillOpacity="0.4"
+                      />
+
+                      {/* Globe darker edge */}
+                      <circle
+                        cx="185"
+                        cy="185"
+                        r="80"
+                        fill="#0D2B3E"
+                        fillOpacity="0.3"
+                      />
+
+                      {/* Latitude lines */}
+                      <g stroke="#00C2FF" strokeWidth="0.8" strokeOpacity="0.35" fill="none">
+                        <ellipse cx="150" cy="150" rx="112" ry="18" />
+                        <ellipse cx="150" cy="150" rx="108" ry="30" />
+                        <ellipse cx="150" cy="150" rx="100" ry="38" />
+                        <ellipse cx="150" cy="150" rx="88" ry="42" />
+                        <ellipse cx="150" cy="150" rx="72" ry="44" />
+                        <ellipse cx="150" cy="150" rx="52" ry="44" />
+                        <ellipse cx="150" cy="150" rx="30" ry="42" />
+                      </g>
+
+                      {/* Longitude lines */}
+                      <g stroke="#00C2FF" strokeWidth="0.8" strokeOpacity="0.25" fill="none">
+                        <path d="M150 38 Q162 75 150 112 Q138 150 150 188 Q162 225 150 262" />
+                        <path d="M150 38 Q175 75 150 112 Q125 150 150 188 Q175 225 150 262" />
+                        <path d="M150 38 Q188 75 150 112 Q112 150 150 188 Q188 225 150 262" />
+                        <path d="M150 38 Q162 112 150 150 Q138 188 150 225" />
+                        <path d="M150 38 Q138 112 150 150 Q162 188 150 225" />
+                      </g>
+
+                      {/* Continents - brighter cyan-blue */}
+                      <g fill="#00E5FF" fillOpacity="0.6">
+                        {/* North America */}
+                        <path d="M55 70 Q65 65 78 70 Q85 80 75 90 Q65 95 55 85 Q48 75 55 70" />
+                        <path d="M68 92 Q75 98 82 105 Q78 112 70 110 Q62 102 68 92" />
+                        {/* South America */}
+                        <path d="M70 130 Q78 135 82 145 Q78 155 70 158 Q62 150 65 140 Q70 130" />
+                        {/* Europe/Western Russia */}
+                        <path d="M120 55 Q130 52 142 55 Q148 62 142 70 Q132 72 122 68 Q115 62 120 55" />
+                        {/* Africa */}
+                        <path d="M130 95 Q142 92 152 95 Q155 110 148 125 Q138 130 128 120 Q122 108 130 95" />
+                        {/* Asia */}
+                        <path d="M165 55 Q185 50 205 55 Q212 65 205 80 Q195 88 185 82 Q175 75 165 55" />
+                        <path d="M175 80 Q190 78 202 85 Q205 95 198 105 Q188 108 178 102 Q170 92 175 80" />
+                        {/* Australia */}
+                        <path d="M195 145 Q205 142 212 150 Q208 158 200 162 Q192 158 190 152 Q192 145 195 145" />
+                        {/* Greenland */}
+                        <path d="M90 42 Q100 40 105 44 Q100 50 90 48 Q85 44 90 42" />
+                      </g>
+
+                      {/* Globe edge highlight */}
+                      <circle
+                        cx="150"
+                        cy="150"
+                        r="115"
+                        fill="none"
+                        stroke="#00C2FF"
+                        strokeWidth="1.5"
+                        strokeOpacity="0.4"
+                      />
+
+                      {/* Globe inner subtle ring */}
+                      <circle
+                        cx="150"
+                        cy="150"
+                        r="108"
+                        fill="none"
+                        stroke="#00C2FF"
+                        strokeWidth="0.5"
+                        strokeOpacity="0.15"
+                      />
+
+                      {/* Orbit path - back half (behind globe) */}
                       <ellipse
                         cx="150"
                         cy="150"
-                        rx="135"
-                        ry="45"
+                        rx="155"
+                        ry="52"
                         fill="none"
                         stroke="#00C2FF"
                         strokeWidth="2"
-                        strokeOpacity="0.3"
-                        strokeDasharray="8 12"
+                        strokeOpacity="0.25"
+                        strokeDasharray="10 15"
                         transform="rotate(-30 150 150)"
                         style={{ filter: 'url(#glow)' }}
                       />
 
-                      {/* Globe */}
-                      <circle
-                        cx="150"
-                        cy="150"
-                        r="100"
-                        fill="url(#globeGradient)"
-                        filter="url(#glow)"
-                      />
-
-                      {/* Globe inner glow */}
-                      <circle
-                        cx="150"
-                        cy="150"
-                        r="95"
-                        fill="none"
-                        stroke="#00C2FF"
-                        strokeWidth="1"
-                        strokeOpacity="0.2"
-                      />
-
-                      {/* Continents hint */}
-                      <path
-                        d="M80 110 Q100 100 120 115 Q130 130 110 140 Q90 135 80 110"
-                        fill="#00C2FF"
-                        fillOpacity="0.15"
-                      />
-                      <path
-                        d="M180 100 Q200 95 220 110 Q210 125 190 135 Q175 120 180 100"
-                        fill="#00C2FF"
-                        fillOpacity="0.15"
-                      />
-                      <path
-                        d="M120 180 Q140 175 160 185 Q155 200 135 205 Q115 195 120 180"
-                        fill="#00C2FF"
-                        fillOpacity="0.15"
-                      />
-
-                      {/* Orbit path - front half */}
+                      {/* Orbit path - front half (in front of globe) - BRIGHTER */}
                       <ellipse
                         cx="150"
                         cy="150"
-                        rx="135"
-                        ry="45"
+                        rx="155"
+                        ry="52"
                         fill="none"
-                        stroke="url(#orbitGradient)"
-                        strokeWidth="3"
-                        strokeOpacity="0.9"
-                        strokeDasharray="15 10"
+                        stroke="#00C2FF"
+                        strokeWidth="4"
+                        strokeOpacity="0.95"
+                        strokeDasharray="20 12"
+                        strokeDashoffset="0"
                         transform="rotate(-30 150 150)"
-                        style={{ filter: 'url(#glow)' }}
+                        style={{ filter: 'url(#glowStrong)' }}
                       />
 
-                      {/* Orbit particles */}
+                      {/* Country marker - pulsing dot on globe */}
+                      {displayCountry && (
+                        <>
+                          <defs>
+                            <filter id="markerGlow" x="-50%" y="-50%" width="200%" height="200%">
+                              <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+                              <feMerge>
+                                <feMergeNode in="coloredBlur" />
+                                <feMergeNode in="SourceGraphic" />
+                              </feMerge>
+                            </filter>
+                          </defs>
+                          {/* Calculate marker position based on country - approximate lat/long mapping */}
+                          <circle
+                            cx={getMarkerX(displayCountry.id)}
+                            cy={getMarkerY(displayCountry.id)}
+                            r="6"
+                            fill="#00C2FF"
+                            filter="url(#markerGlow)"
+                            opacity="1"
+                          >
+                            <animate
+                              attributeName="r"
+                              values="6;9;6"
+                              dur="2s"
+                              repeatCount="indefinite"
+                            />
+                            <animate
+                              attributeName="opacity"
+                              values="1;0.5;1"
+                              dur="2s"
+                              repeatCount="indefinite"
+                            />
+                          </circle>
+                          <circle
+                            cx={getMarkerX(displayCountry.id)}
+                            cy={getMarkerY(displayCountry.id)}
+                            r="10"
+                            fill="none"
+                            stroke="#00C2FF"
+                            strokeWidth="2"
+                            strokeOpacity="0.5"
+                            filter="url(#markerGlow)"
+                          >
+                            <animate
+                              attributeName="r"
+                              values="10;18;10"
+                              dur="2s"
+                              repeatCount="indefinite"
+                            />
+                            <animate
+                              attributeName="opacity"
+                              values="0.5;0;0.5"
+                              dur="2s"
+                              repeatCount="indefinite"
+                            />
+                          </circle>
+                        </>
+                      )}
+
+                      {/* Satellite/location dot on orbit - BIGGER with glow */}
                       <circle
-                        cx="285"
+                        cx="305"
                         cy="150"
-                        r="4"
+                        r="7"
                         fill="#00C2FF"
-                        filter="url(#glow)"
-                        opacity="0.9"
-                      />
+                        filter="url(#glowStrong)"
+                        opacity="1"
+                      >
+                        <animate
+                          attributeName="cx"
+                          values="305;305"
+                          dur="20s"
+                          repeatCount="indefinite"
+                        />
+                      </circle>
+                      <circle
+                        cx="305"
+                        cy="150"
+                        r="12"
+                        fill="none"
+                        stroke="#00C2FF"
+                        strokeWidth="2"
+                        strokeOpacity="0.4"
+                        filter="url(#glowStrong)"
+                      >
+                        <animate
+                          attributeName="r"
+                          values="12;22;12"
+                          dur="2s"
+                          repeatCount="indefinite"
+                        />
+                        <animate
+                          attributeName="opacity"
+                          values="0.4;0;0.4"
+                          dur="2s"
+                          repeatCount="indefinite"
+                        />
+                      </circle>
                     </svg>
-
-                    <defs>
-                      <radialGradient id="globeGradient" cx="40%" cy="40%" r="70%">
-                        <stop offset="0%" stopColor="#00C2FF" stopOpacity="0.3" />
-                        <stop offset="50%" stopColor="#063B5C" stopOpacity="0.8" />
-                        <stop offset="100%" stopColor="#0F1B2D" stopOpacity="1" />
-                      </radialGradient>
-                      <linearGradient id="orbitGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#00C2FF" stopOpacity="0.4" />
-                        <stop offset="50%" stopColor="#00C2FF" stopOpacity="1" />
-                        <stop offset="100%" stopColor="#00C2FF" stopOpacity="0.4" />
-                      </linearGradient>
-                    </defs>
                   </div>
                 </div>
               </div>
