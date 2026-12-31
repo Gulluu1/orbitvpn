@@ -5,6 +5,113 @@ import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { countries, getCountryById } from '@/lib/vpn'
 
+
+// Real inline-SVG flags (no emoji, so they never render as SG/IN letters).
+function FlagIcon({ code, label }: { code: string; label: string }) {
+  const common = 'block h-6 w-9 shrink-0 overflow-hidden rounded-[4px] ring-1 ring-white/25'
+  const svgProps = {
+    className: common,
+    viewBox: '0 0 36 24',
+    role: 'img' as const,
+    'aria-label': `${label} flag`,
+    preserveAspectRatio: 'none' as const,
+  }
+  switch (code) {
+    case 'sg':
+      return (
+        <svg {...svgProps}>
+          <rect width="36" height="12" fill="#EF3340" />
+          <rect y="12" width="36" height="12" fill="#FFFFFF" />
+          <circle cx="8" cy="6" r="3.6" fill="#FFFFFF" />
+          <circle cx="9.6" cy="6" r="3.1" fill="#EF3340" />
+          <g fill="#FFFFFF">
+            <circle cx="14" cy="3.4" r="0.9" /><circle cx="16.4" cy="5" r="0.9" />
+            <circle cx="15.4" cy="7.8" r="0.9" /><circle cx="12.6" cy="7.8" r="0.9" />
+            <circle cx="11.6" cy="5" r="0.9" />
+          </g>
+        </svg>
+      )
+    case 'in':
+      return (
+        <svg {...svgProps}>
+          <rect width="36" height="8" fill="#FF9933" />
+          <rect y="8" width="36" height="8" fill="#FFFFFF" />
+          <rect y="16" width="36" height="8" fill="#138808" />
+          <circle cx="18" cy="12" r="3.2" fill="none" stroke="#000080" strokeWidth="1" />
+          <circle cx="18" cy="12" r="0.8" fill="#000080" />
+          <g stroke="#000080" strokeWidth="0.6">
+            <path d="M18 8.8v6.4M14.8 12h6.4M15.7 9.7l4.6 4.6M20.3 9.7l-4.6 4.6" />
+          </g>
+        </svg>
+      )
+    case 'de':
+      return (
+        <svg {...svgProps}>
+          <rect width="36" height="8" fill="#000000" />
+          <rect y="8" width="36" height="8" fill="#DD0000" />
+          <rect y="16" width="36" height="8" fill="#FFCC00" />
+        </svg>
+      )
+    case 'us':
+      return (
+        <svg {...svgProps}>
+          <rect width="36" height="24" fill="#FFFFFF" />
+          <g fill="#B22234">
+            <rect width="36" height="3.7" /><rect y="7.4" width="36" height="3.7" />
+            <rect y="14.8" width="36" height="3.7" /><rect y="22.2" width="36" height="1.8" />
+          </g>
+          <rect width="16" height="11.1" fill="#3C3B6E" />
+          <g fill="#FFFFFF">
+            <circle cx="3" cy="2.8" r="0.9" /><circle cx="8" cy="2.8" r="0.9" /><circle cx="13" cy="2.8" r="0.9" />
+            <circle cx="3" cy="5.6" r="0.9" /><circle cx="8" cy="5.6" r="0.9" /><circle cx="13" cy="5.6" r="0.9" />
+            <circle cx="3" cy="8.4" r="0.9" /><circle cx="8" cy="8.4" r="0.9" /><circle cx="13" cy="8.4" r="0.9" />
+          </g>
+        </svg>
+      )
+    case 'uk':
+      return (
+        <svg {...svgProps}>
+          <rect width="36" height="24" fill="#012169" />
+          <path d="M0 0l36 24M36 0L0 24" stroke="#FFFFFF" strokeWidth="4.8" />
+          <path d="M0 0l36 24M36 0L0 24" stroke="#C8102E" strokeWidth="1.6" />
+          <path d="M18 0v24M0 12h36" stroke="#FFFFFF" strokeWidth="8" />
+          <path d="M18 0v24M0 12h36" stroke="#C8102E" strokeWidth="4.8" />
+        </svg>
+      )
+    case 'jp':
+      return (
+        <svg {...svgProps}>
+          <rect width="36" height="24" fill="#FFFFFF" />
+          <circle cx="18" cy="12" r="5" fill="#BC002D" />
+        </svg>
+      )
+    default:
+      return (
+        <svg {...svgProps}>
+          <rect width="36" height="24" fill="#243B53" />
+          <text x="18" y="15.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="#FFFFFF">
+            {code.toUpperCase()}
+          </text>
+        </svg>
+      )
+  }
+}
+
+// Ping quality: LOWER ping is better, so a LONGER bar means a faster server.
+function pingBarPercent(ping: number): number {
+  return Math.max(8, Math.min(100, Math.round(100 - ping / 2)))
+}
+function pingBarColor(ping: number): string {
+  if (ping < 60) return 'bg-green-400'
+  if (ping < 120) return 'bg-orbit-cyan'
+  return 'bg-amber-400'
+}
+function pingQualityLabel(ping: number): string {
+  if (ping < 60) return 'Fast'
+  if (ping < 120) return 'Good'
+  return 'Slow'
+}
+
 export default function HomePage() {
   const [isConnected, setIsConnected] = useState(false)
   const [selectedCountryId, setSelectedCountryId] = useState('sg')
@@ -12,6 +119,9 @@ export default function HomePage() {
   const [currentLocation, setCurrentLocation] = useState('India — Your real location')
   const [globeRotation, setGlobeRotation] = useState(0)
   const [pulseScale, setPulseScale] = useState(1)
+  const [killSwitch, setKillSwitch] = useState(true)
+  const [autoConnect, setAutoConnect] = useState(false)
+  const [fastestServer, setFastestServer] = useState(false)
   const animationFrameRef = useRef<number | undefined>(undefined)
 
   const selectedCountry = getCountryById(selectedCountryId)
@@ -60,6 +170,21 @@ export default function HomePage() {
     }
   }
 
+  const handleFastestServerToggle = () => {
+    const next = !fastestServer
+    setFastestServer(next)
+    if (next) {
+      const fastest = [...countries].sort((a, b) => a.ping - b.ping)[0]
+      if (fastest) handleCountrySelect(fastest.id)
+    }
+  }
+
+  const handleAutoConnectToggle = () => {
+    const next = !autoConnect
+    setAutoConnect(next)
+    if (next && !isConnected) handleConnect()
+  }
+
   // Determine display country for connected state (uses selected country when connected)
   const displayCountry = isConnected ? selectedCountry : getCountryById(selectedCountryId)
 
@@ -100,15 +225,15 @@ export default function HomePage() {
 
       <Navbar />
 
-      <main className="flex-1 pt-16 pb-8 px-4 sm:px-6 lg:px-8">
+      <main className="flex-1 pt-[4.5rem] pb-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
 
           {/* Top Bar - IP & Location */}
-          <div className="mb-6 sm:mb-8">
-            <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-4 sm:p-5 card-glow">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="mb-4">
+            <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-3 sm:p-4 card-glow">
+              <div className="flex flex-row items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-orbit-cyan/10 flex items-center justify-center">
+                  <div className="hidden sm:flex w-10 h-10 rounded-xl bg-orbit-cyan/10 items-center justify-center">
                     <svg className="w-5 h-5 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -119,7 +244,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 border-l border-orbit-cyan/10 pl-4 sm:pl-6">
-                  <div className="w-10 h-10 rounded-xl bg-orbit-cyan/10 flex items-center justify-center">
+                  <div className="hidden sm:flex w-10 h-10 rounded-xl bg-orbit-cyan/10 items-center justify-center">
                     <svg className="w-5 h-5 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -134,7 +259,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="grid lg:grid-cols-12 gap-6 sm:gap-8">
+          <div className="grid lg:grid-cols-12 gap-5 sm:gap-6">
 
             {/* Left Sidebar - Country List */}
             <aside className="lg:col-span-4 order-2 lg:order-1">
@@ -147,6 +272,9 @@ export default function HomePage() {
                     </svg>
                     Server Locations
                   </h2>
+                  <p className="mt-1 text-xs text-navy-400">
+                    Ping: lower is better — a longer bar means a faster server.
+                  </p>
                 </div>
                 <div className="divide-y divide-orbit-cyan/5">
                   {countries.map((country) => {
@@ -165,7 +293,7 @@ export default function HomePage() {
                         }`}
                         aria-pressed={isSelected}
                       >
-                        <span className="text-2xl" aria-hidden="true">{country.flag}</span>
+                        <FlagIcon code={country.id} label={country.name} />
                         <div className="flex-1 min-w-0 text-left">
                           <p className={`font-semibold truncate ${
                             isConnectedCountry ? 'text-orbit-cyan' : isSelected ? 'text-orbit-cyan' : 'text-white'
@@ -181,12 +309,20 @@ export default function HomePage() {
                             </svg>
                             {country.ping} ms
                           </span>
-                          <div className="w-24 h-1.5 bg-navy-800 rounded-full overflow-hidden">
+                          <div
+                            className="w-24 h-1.5 bg-navy-800 rounded-full overflow-hidden"
+                            role="img"
+                            aria-label={`Ping ${country.ping} milliseconds, ${pingQualityLabel(country.ping)}. Lower ping is better; longer bar means faster.`}
+                            title={`Ping ${country.ping} ms — ${pingQualityLabel(country.ping)} (lower is better, longer bar = faster)`}
+                          >
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-orbit-cyan to-orbit-cyan/60 transition-all duration-500"
-                              style={{ width: `${country.load}%` }}
+                              className={`h-full rounded-full transition-all duration-500 ${pingBarColor(country.ping)}`}
+                              style={{ width: `${pingBarPercent(country.ping)}%` }}
                             />
                           </div>
+                          <span className="text-[11px] text-navy-400">
+                            {pingQualityLabel(country.ping)} · load {country.load}%
+                          </span>
                         </div>
                         {/* Connected badge */}
                         {isConnectedCountry && (
@@ -213,7 +349,7 @@ export default function HomePage() {
             {/* Center - Globe & Connect Button */}
             <section className="lg:col-span-8 order-1 lg:order-2 flex flex-col items-center">
               {/* Globe with Orbit Ring */}
-              <div className="relative w-full max-w-md sm:max-w-lg lg:max-w-xl mx-auto mb-6 sm:mb-8 flex flex-col items-center">
+              <div className="relative w-[210px] sm:w-[260px] lg:w-[300px] mx-auto mb-4 flex flex-col items-center">
                 <div className="relative" style={{ transform: `rotate(${globeRotation}deg)` }}>
                   {/* Globe outer glow */}
                   <div className="absolute -inset-6 -z-10 rounded-full bg-gradient-to-r from-orbit-cyan/40 via-orbit-cyan/20 to-orbit-cyan/40 opacity-60 blur-xl animate-pulse" style={{ animationDuration: '4s' }} />
@@ -464,45 +600,49 @@ export default function HomePage() {
               </div>
 
               {/* Status Section - Always visible below globe */}
-              <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg mx-auto mb-6 text-center">
-                <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-5 sm:p-6 card-glow">
+              <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg mx-auto mb-4 text-center">
+                <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-4 sm:p-5 card-glow">
                   {/* Connection Status */}
-                  <div className="mb-4">
-                    <div className="flex items-center justify-center gap-2 mb-2">
+                  <div className="mb-2">
+                    <div className="flex items-center justify-center gap-2 mb-1">
                       {isConnected ? (
                         <>
                           <span className="relative flex h-3 w-3 rounded-full bg-green-400">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" aria-hidden="true" />
                           </span>
-                          <span className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                          <span className="text-xl sm:text-2xl font-bold text-white tracking-tight">
                             CONNECTED TO {displayCountry?.name?.toUpperCase() || 'SINGAPORE'}
                           </span>
                         </>
                       ) : (
                         <>
                           <span className="relative flex h-3 w-3 rounded-full bg-navy-500" />
-                          <span className="text-2xl sm:text-3xl font-bold text-navy-400 tracking-tight">
+                          <span className="text-xl sm:text-2xl font-bold text-navy-400 tracking-tight">
                             DISCONNECTED
                           </span>
                         </>
                       )}
                     </div>
-                    {isConnected && displayCountry && (
-                      <span className="text-2xl ml-1" aria-hidden="true">{displayCountry.flag}</span>
+                    {displayCountry && (
+                      <span className="mt-1 flex justify-center">
+                        <FlagIcon code={displayCountry.id} label={displayCountry.name} />
+                      </span>
                     )}
                   </div>
 
                   {/* Subtext */}
-                  <p className="text-sm text-navy-400 mb-4">
-                    {isConnected
-                      ? 'Your traffic is encrypted and secure'
-                      : 'Select a country and press CONNECT'}
+                  <p className="text-sm text-navy-300 mb-3" aria-live="polite">
+                    {isConnected && displayCountry
+                      ? `Simulated connection to ${displayCountry.name} (${displayCountry.city}) — demo only, your real IP does not change`
+                      : selectedCountry
+                        ? `${selectedCountry.name} (${selectedCountry.city}) selected — press CONNECT`
+                        : 'Select a country and press CONNECT'}
                   </p>
 
                   {/* Connection Details - IP, Location, Ping */}
-                  <div className="pt-4 border-t border-orbit-cyan/10">
+                  <div className="pt-3 border-t border-orbit-cyan/10">
                     <p className="text-sm text-navy-300 font-mono">
-                      IP: {currentIp} {'•'} Location: {currentLocation} {'•'} Ping: {displayCountry?.ping || 42} ms
+                      IP: {currentIp} {'•'} Location: {currentLocation} {'•'} Ping: {displayCountry?.ping || 42} ms (lower is better)
                     </p>
                   </div>
                 </div>
@@ -512,7 +652,7 @@ export default function HomePage() {
               <div className="w-full max-w-sm sm:max-w-md">
                 <button
                   onClick={handleConnect}
-                  className={`w-full aspect-square sm:aspect-[5/2] rounded-2xl font-bold text-lg sm:text-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/50 focus:ring-offset-2 focus:ring-offset-orbit-navy ${
+                  className={`w-full h-14 sm:h-16 rounded-2xl font-bold text-lg sm:text-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/50 focus:ring-offset-2 focus:ring-offset-orbit-navy ${
                     isConnected
                       ? 'bg-gradient-to-br from-red-500 to-red-600 text-white connect-glow hover:from-red-500/90 hover:to-red-600/90'
                       : 'bg-gradient-to-br from-orbit-cyan to-[#0099CC] text-orbit-navy connect-glow hover:from-orbit-cyan hover:to-[#0088BB]'
@@ -530,38 +670,68 @@ export default function HomePage() {
           <div className="mt-8 sm:mt-12">
             <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-4 sm:p-6 card-glow">
               <div className="grid grid-cols-3 gap-4 sm:gap-6">
-                {/* Kill Switch */}
-                <button className="flex flex-col items-center gap-2 p-4 bg-navy-900/50 border border-orbit-cyan/10 rounded-xl hover:border-orbit-cyan/30 hover:bg-navy-900 transition-all duration-200">
-                  <div className="w-12 h-12 rounded-xl bg-orbit-cyan/10 flex items-center justify-center">
-                    <svg className="w-6 h-6 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <span className="text-sm font-semibold text-white">Kill Switch</span>
-                  <span className="text-xs text-navy-400">Blocks traffic if VPN drops</span>
-                </button>
-
-                {/* Auto-Connect */}
-                <button className="flex flex-col items-center gap-2 p-4 bg-navy-900/50 border border-orbit-cyan/10 rounded-xl hover:border-orbit-cyan/30 hover:bg-navy-900 transition-all duration-200">
-                  <div className="w-12 h-12 rounded-xl bg-orbit-cyan/10 flex items-center justify-center">
-                    <svg className="w-6 h-6 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                    </svg>
-                  </div>
-                  <span className="text-sm font-semibold text-white">Auto-Connect</span>
-                  <span className="text-xs text-navy-400">Connect on startup</span>
-                </button>
-
-                {/* Fastest Server */}
-                <button className="flex flex-col items-center gap-2 p-4 bg-navy-900/50 border border-orbit-cyan/10 rounded-xl hover:border-orbit-cyan/30 hover:bg-navy-900 transition-all duration-200">
-                  <div className="w-12 h-12 rounded-xl bg-orbit-cyan/10 flex items-center justify-center">
-                    <svg className="w-6 h-6 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                    </svg>
-                  </div>
-                  <span className="text-sm font-semibold text-white">Fastest Server</span>
-                  <span className="text-xs text-navy-400">Auto-select best</span>
-                </button>
+                {[
+                  {
+                    name: 'Kill Switch',
+                    description: 'Blocks traffic if VPN drops',
+                    on: killSwitch,
+                    onToggle: () => setKillSwitch(!killSwitch),
+                    icon: 'M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z',
+                  },
+                  {
+                    name: 'Auto-Connect',
+                    description: 'Connect on startup',
+                    on: autoConnect,
+                    onToggle: handleAutoConnectToggle,
+                    icon: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
+                  },
+                  {
+                    name: 'Fastest Server',
+                    description: 'Auto-select best (lowest ping)',
+                    on: fastestServer,
+                    onToggle: handleFastestServerToggle,
+                    icon: 'M13 10V3L4 14h7v7l9-11h-7z',
+                  },
+                ].map((feature) => (
+                  <button
+                    key={feature.name}
+                    type="button"
+                    role="switch"
+                    aria-checked={feature.on}
+                    aria-label={`${feature.name}: ${feature.on ? 'On' : 'Off'}`}
+                    onClick={feature.onToggle}
+                    className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all duration-200 ${
+                      feature.on
+                        ? 'bg-orbit-cyan/10 border-orbit-cyan/50'
+                        : 'bg-navy-900/50 border-orbit-cyan/10 hover:border-orbit-cyan/30 hover:bg-navy-900'
+                    }`}
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-orbit-cyan/10 flex items-center justify-center">
+                      <svg className="w-6 h-6 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={feature.icon} />
+                      </svg>
+                    </div>
+                    <span className="text-sm font-semibold text-white">{feature.name}</span>
+                    <span className="text-xs text-navy-400">{feature.description}</span>
+                    <span className="mt-1 flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${
+                          feature.on ? 'bg-orbit-cyan' : 'bg-navy-700'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${
+                            feature.on ? 'translate-x-[1.375rem]' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </span>
+                      <span className={`text-xs font-bold ${feature.on ? 'text-orbit-cyan' : 'text-navy-400'}`}>
+                        {feature.on ? 'On' : 'Off'}
+                      </span>
+                    </span>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
