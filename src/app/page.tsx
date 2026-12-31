@@ -229,11 +229,11 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto">
 
           {/* Top Bar - IP & Location */}
-          <div className="mb-3">
-            <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-2.5 sm:p-3 card-glow">
+          <div className="mb-2">
+            <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-2 sm:p-2.5 card-glow">
               <div className="flex flex-row items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="hidden sm:flex w-10 h-10 rounded-xl bg-orbit-cyan/10 items-center justify-center">
+                  <div className="hidden sm:flex w-9 h-9 rounded-xl bg-orbit-cyan/10 items-center justify-center">
                     <svg className="w-5 h-5 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
@@ -244,7 +244,7 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 border-l border-orbit-cyan/10 pl-4 sm:pl-6">
-                  <div className="hidden sm:flex w-10 h-10 rounded-xl bg-orbit-cyan/10 items-center justify-center">
+                  <div className="hidden sm:flex w-9 h-9 rounded-xl bg-orbit-cyan/10 items-center justify-center">
                     <svg className="w-5 h-5 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -264,7 +264,7 @@ export default function HomePage() {
             {/* Left Sidebar - Country List */}
             <aside className="lg:col-span-4 order-2 lg:order-1">
               <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl overflow-hidden card-glow">
-                <div className="px-5 py-4 border-b border-orbit-cyan/10">
+                <div className="px-5 py-3 border-b border-orbit-cyan/10">
                   <h2 className="text-lg font-bold text-white flex items-center gap-2">
                     <svg className="w-5 h-5 text-orbit-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -284,7 +284,7 @@ export default function HomePage() {
                       <button
                         key={country.id}
                         onClick={() => handleCountrySelect(country.id)}
-                        className={`w-full px-5 py-4 flex items-center gap-3 transition-all duration-200 relative ${
+                        className={`w-full px-5 py-3 lg:py-2.5 flex items-center gap-3 transition-all duration-200 relative ${
                           isConnectedCountry
                             ? 'bg-orbit-cyan/10 border-r-4 border-orbit-cyan'
                             : isSelected
@@ -349,7 +349,7 @@ export default function HomePage() {
             {/* Center - Globe & Connect Button */}
             <section className="lg:col-span-8 order-1 lg:order-2 flex flex-col items-center">
               {/* Globe with Orbit Ring */}
-              <div className="relative w-[140px] sm:w-[160px] lg:w-[170px] mx-auto mb-2 flex flex-col items-center">
+              <div className="relative w-[130px] sm:w-[140px] lg:w-[110px] mx-auto mb-1.5 flex flex-col items-center">
                 <div className="relative" style={{ transform: `rotate(${globeRotation}deg)` }}>
                   {/* Globe outer glow */}
                   <div className="absolute -inset-6 -z-10 rounded-full bg-gradient-to-r from-orbit-cyan/40 via-orbit-cyan/20 to-orbit-cyan/40 opacity-60 blur-xl animate-pulse" style={{ animationDuration: '4s' }} />
@@ -600,38 +600,38 @@ export default function HomePage() {
               </div>
 
               {/* Status Section - Always visible below globe */}
-              <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg mx-auto mb-4 text-center">
-                <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-3 sm:p-4 pb-4 sm:pb-5 card-glow">
+              <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg mx-auto mb-3 text-center">
+                <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-3 sm:p-3 pb-3 sm:pb-3.5 card-glow">
                   {/* Connection Status */}
-                  <div className="mb-2">
-                    <div className="flex items-center justify-center gap-2 mb-1">
+                  <div className="mb-1.5">
+                    <div className="flex items-center justify-center gap-2">
                       {isConnected ? (
                         <>
                           <span className="relative flex h-3 w-3 rounded-full bg-green-400">
                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" aria-hidden="true" />
                           </span>
-                          <span className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+                          <span className="text-xl lg:text-[1.35rem] font-bold text-white tracking-tight">
                             CONNECTED TO {displayCountry?.name?.toUpperCase() || 'SINGAPORE'}
                           </span>
                         </>
                       ) : (
                         <>
                           <span className="relative flex h-3 w-3 rounded-full bg-navy-500" />
-                          <span className="text-xl sm:text-2xl font-bold text-navy-400 tracking-tight">
+                          <span className="text-xl lg:text-[1.35rem] font-bold text-navy-400 tracking-tight">
                             DISCONNECTED
                           </span>
                         </>
                       )}
                     </div>
                     {displayCountry && (
-                      <span className="mt-1 flex justify-center">
+                      <span className="mt-1.5 flex justify-center">
                         <FlagIcon code={displayCountry.id} label={displayCountry.name} />
                       </span>
                     )}
                   </div>
 
                   {/* Subtext */}
-                  <p className="text-sm text-navy-300 mb-2" aria-live="polite">
+                  <p className="text-sm text-navy-300 mb-1.5" aria-live="polite">
                     {isConnected && displayCountry
                       ? `Simulated connection to ${displayCountry.name} (${displayCountry.city}) — demo only, your real IP does not change`
                       : selectedCountry
@@ -640,7 +640,7 @@ export default function HomePage() {
                   </p>
 
                   {/* Connection Details - IP, Location, Ping */}
-                  <div className="pt-2 border-t border-orbit-cyan/10">
+                  <div className="pt-1.5 border-t border-orbit-cyan/10">
                     <p className="text-sm text-navy-300 font-mono">
                       IP: {currentIp} {'•'} Location: {currentLocation} {'•'} Ping: {displayCountry?.ping || 42} ms (lower is better)
                     </p>
@@ -649,10 +649,10 @@ export default function HomePage() {
               </div>
 
               {/* Connect / Disconnect Button — in normal flow below the status panel (no sticky, so it never overlaps the status line); compact globe above keeps it on the first screen */}
-              <div className="relative z-10 w-full max-w-sm sm:max-w-md rounded-2xl bg-orbit-navy/85 p-1.5 shadow-lg shadow-black/40 backdrop-blur">
+              <div className="relative z-10 w-full max-w-sm sm:max-w-md rounded-2xl bg-orbit-navy/85 p-1 shadow-lg shadow-black/40 backdrop-blur">
                 <button
                   onClick={handleConnect}
-                  className={`w-full h-12 sm:h-14 rounded-2xl font-bold text-lg sm:text-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/50 focus:ring-offset-2 focus:ring-offset-orbit-navy ${
+                  className={`w-full h-12 sm:h-12 rounded-2xl font-bold text-lg sm:text-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/50 focus:ring-offset-2 focus:ring-offset-orbit-navy ${
                     isConnected
                       ? 'bg-gradient-to-br from-red-500 to-red-600 text-white connect-glow hover:from-red-500/90 hover:to-red-600/90'
                       : 'bg-gradient-to-br from-orbit-cyan to-[#0099CC] text-orbit-navy connect-glow hover:from-orbit-cyan hover:to-[#0088BB]'
