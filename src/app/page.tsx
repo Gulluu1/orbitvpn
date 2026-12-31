@@ -349,7 +349,7 @@ export default function HomePage() {
             {/* Center - Globe & Connect Button */}
             <section className="lg:col-span-8 order-1 lg:order-2 flex flex-col items-center">
               {/* Globe with Orbit Ring */}
-              <div className="relative w-[150px] sm:w-[180px] lg:w-[200px] mx-auto mb-2 flex flex-col items-center">
+              <div className="relative w-[140px] sm:w-[160px] lg:w-[170px] mx-auto mb-2 flex flex-col items-center">
                 <div className="relative" style={{ transform: `rotate(${globeRotation}deg)` }}>
                   {/* Globe outer glow */}
                   <div className="absolute -inset-6 -z-10 rounded-full bg-gradient-to-r from-orbit-cyan/40 via-orbit-cyan/20 to-orbit-cyan/40 opacity-60 blur-xl animate-pulse" style={{ animationDuration: '4s' }} />
@@ -600,8 +600,8 @@ export default function HomePage() {
               </div>
 
               {/* Status Section - Always visible below globe */}
-              <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg mx-auto mb-3 text-center">
-                <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-3 sm:p-4 card-glow">
+              <div className="w-full max-w-sm sm:max-w-md lg:max-w-lg mx-auto mb-4 text-center">
+                <div className="bg-orbit-navy/80 border border-orbit-cyan/10 rounded-2xl p-3 sm:p-4 pb-4 sm:pb-5 card-glow">
                   {/* Connection Status */}
                   <div className="mb-2">
                     <div className="flex items-center justify-center gap-2 mb-1">
@@ -648,8 +648,8 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Connect / Disconnect Button — sticky so it is visible on the first screen without scrolling */}
-              <div className="sticky bottom-3 z-20 w-full max-w-sm sm:max-w-md rounded-2xl bg-orbit-navy/85 p-1.5 shadow-lg shadow-black/40 backdrop-blur">
+              {/* Connect / Disconnect Button — in normal flow below the status panel (no sticky, so it never overlaps the status line); compact globe above keeps it on the first screen */}
+              <div className="relative z-10 w-full max-w-sm sm:max-w-md rounded-2xl bg-orbit-navy/85 p-1.5 shadow-lg shadow-black/40 backdrop-blur">
                 <button
                   onClick={handleConnect}
                   className={`w-full h-12 sm:h-14 rounded-2xl font-bold text-lg sm:text-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-orbit-cyan/50 focus:ring-offset-2 focus:ring-offset-orbit-navy ${
